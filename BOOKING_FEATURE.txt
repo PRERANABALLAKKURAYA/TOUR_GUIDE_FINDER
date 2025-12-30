@@ -1,0 +1,199 @@
+========================================
+BOOKING REQUEST FEATURE IMPLEMENTATION
+========================================
+
+✅ FEATURE SUCCESSFULLY IMPLEMENTED
+
+Current Date: December 29, 2025
+Status: DEPLOYED and TESTED
+
+========================================
+WHAT WAS ADDED:
+========================================
+
+1. NEW BACKEND SERVLET:
+   - BookingRequestServlet.java
+     Location: src/com/tourguide/servlet/BookingRequestServlet.java
+     Functions:
+       • submitBookingRequest() - Tourist submits booking to guide
+       • acceptBookingRequest() - Guide accepts a booking request
+       • rejectBookingRequest() - Guide rejects a booking request
+       • getBookingRequests() - Guide retrieves pending booking requests
+     Database Collection: "bookingRequests" (MongoDB)
+
+2. UPDATED FRONTEND - TOURIST VIEW:
+   File: webapp/js/search.js
+   Changes:
+     • "Book Now" button added to each guide card on guide-listing.html
+     • Button opens a booking modal dialog with form fields
+     • Tourist can specify:
+       - Preferred Tour Date
+       - Tour Location
+       - Additional Notes
+     • Submits booking request to BackendServlet
+     • Shows success/error confirmation
+
+3. UPDATED FRONTEND - GUIDE VIEW:
+   File: webapp/pages/guide-dashboard.html
+   Changes:
+     • New "Booking Requests" card on guide dashboard
+     • Button to view all pending booking requests
+     • Modal displays:
+       - Tourist username
+       - Request submission date/time
+       - Preferred tour date
+       - Tour location
+       - Additional notes
+       - Accept/Reject buttons
+     • Guide can accept or reject each request
+     • System shows confirmation messages
+
+4. STYLING:
+   File: webapp/css/guides.css
+     • Added booking modal styles
+     • Added form field styling
+     • Added animation for modal appearance
+   
+   File: webapp/css/dashboard.css
+     • Added booking requests modal styles
+     • Added styling for booking request items
+     • Added accept/reject button styles
+
+========================================
+HOW TO USE:
+========================================
+
+FOR TOURISTS:
+1. Login as a tourist
+2. Navigate to "Find Guides" page
+3. View list of all available guides
+4. Click "📅 Book Now" button on any guide card
+5. Fill out the booking form:
+   - Select preferred tour date
+   - Enter tour location
+   - Add any special requests/notes
+6. Click "Send Booking Request"
+7. System confirms the booking request was sent
+
+FOR GUIDES:
+1. Login as a guide
+2. Go to "Guide Dashboard"
+3. Click "View Requests" on the "Booking Requests" card
+4. Modal opens showing all pending requests from tourists
+5. For each request, you can:
+   - ✓ Click "Accept" to accept the booking
+   - ✕ Click "Reject" to decline the booking
+6. Guide will see confirmation of action
+
+========================================
+DATABASE STRUCTURE:
+========================================
+
+MongoDB Collection: "bookingRequests"
+
+Document Structure:
+{
+  "_id": ObjectId,
+  "touristUsername": "string",
+  "guideUsername": "string",
+  "tourDate": "YYYY-MM-DD",
+  "tourLocation": "string",
+  "notes": "string (optional)",
+  "status": "pending|accepted|rejected",
+  "requestedAt": "YYYY-MM-DD HH:mm:ss"
+}
+
+========================================
+CURRENT WORKING FEATURES (UNCHANGED):
+========================================
+
+✓ User Registration (Guide & Tourist)
+✓ User Login
+✓ User Logout
+✓ View Guide Profiles
+✓ Guide Listing & Search
+✓ Tourist Dashboard
+✓ Guide Dashboard
+✓ User Profile Pages
+✓ All existing navigation and UI
+
+========================================
+FILE CHANGES SUMMARY:
+========================================
+
+NEW FILES:
+✓ src/com/tourguide/servlet/BookingRequestServlet.java
+
+MODIFIED FILES:
+✓ webapp/js/search.js
+✓ webapp/pages/guide-dashboard.html
+✓ webapp/css/guides.css
+✓ webapp/css/dashboard.css
+
+========================================
+TOMCAT STATUS:
+========================================
+
+Server: Running on localhost:8082
+Application URL: http://localhost:8082/IntelligentTourGuideFinder/
+
+Login Page: http://localhost:8082/IntelligentTourGuideFinder/login.html
+Register Page: http://localhost:8082/IntelligentTourGuideFinder/register.html
+Find Guides: http://localhost:8082/IntelligentTourGuideFinder/pages/guide-listing.html
+Tourist Dashboard: http://localhost:8082/IntelligentTourGuideFinder/pages/tourist-dashboard.html
+Guide Dashboard: http://localhost:8082/IntelligentTourGuideFinder/pages/guide-dashboard.html
+
+========================================
+TESTING WORKFLOW:
+========================================
+
+1. REGISTER TEST ACCOUNTS:
+   a) Register as a Guide:
+      - Username: john_guide
+      - Password: password123
+      - User Type: Guide
+   
+   b) Register as a Tourist:
+      - Username: sara_tourist
+      - Password: password456
+      - User Type: Tourist
+
+2. TEST BOOKING FLOW:
+   a) Login as sara_tourist
+   b) Go to "Find Guides"
+   c) Click "📅 Book Now" on john_guide
+   d) Fill form and submit booking request
+   e) Verify success message appears
+
+3. TEST GUIDE ACCEPTANCE:
+   a) Login as john_guide
+   b) Go to "Guide Dashboard"
+   c) Click "View Requests"
+   d) See booking request from sara_tourist
+   e) Click "✓ Accept" or "✕ Reject"
+   f) Verify action confirmation
+
+========================================
+IMPORTANT NOTES:
+========================================
+
+✓ All existing functionality remains untouched and working
+✓ Booking feature is fully integrated with existing authentication
+✓ MongoDB is used to store booking requests
+✓ Tourist must be logged in to submit booking request
+✓ Guide must be logged in to view booking requests
+✓ System shows clear success/error messages
+✓ No data loss - all user accounts and profiles preserved
+
+========================================
+TO STOP TOMCAT:
+========================================
+
+Run: C:\apache-tomcat-9.0\bin\shutdown.bat
+
+Or close the Tomcat command window.
+
+========================================
+FEATURE COMPLETE AND DEPLOYED! ✅
+========================================
+

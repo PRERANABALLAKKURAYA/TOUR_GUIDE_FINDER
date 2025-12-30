@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guide Dashboard - Intelligent Tour Guide Finder</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <div class="logo">🌟 Intelligent Tour Guide Finder</div>
+            <ul class="nav-links">
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="profile.html">My Profile</a></li>
+                <li><a href="contact.html">Contact</a></li>
+                <li><a href="#" class="logout-btn">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container dashboard-container">
+        <div class="dashboard-header">
+            <h1>Welcome, Guide!</h1>
+            <p>Manage your profile and bookings</p>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="dashboard-card">
+                <div class="dashboard-card-icon">👤</div>
+                <h3>My Profile</h3>
+                <p>Update your profile information, location, and services</p>
+                <div class="quick-actions">
+                    <a href="profile.html" class="btn btn-primary">Edit Profile</a>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="dashboard-card-icon">📅</div>
+                <h3>Booking Requests</h3>
+                <p>View and manage booking requests from tourists</p>
+                <div class="quick-actions">
+                    <a href="#" class="btn btn-secondary" onclick="loadBookingRequests(event)">View Requests</a>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="dashboard-card-icon">📅</div>
+                <h3>Bookings</h3>
+                <p>View and manage your accepted tour bookings</p>
+                <div class="quick-actions">
+                    <a href="booking-confirmation.html" class="btn btn-secondary">View Bookings</a>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="dashboard-card-icon">⭐</div>
+                <h3>Reviews</h3>
+                <p>See what tourists are saying about you</p>
+                <div class="quick-actions">
+                    <a href="profile.html#reviews" class="btn btn-secondary">View Reviews</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-overview">
+            <div class="stat-box">
+                <h3>0</h3>
+                <p>Active Bookings</p>
+            </div>
+            <div class="stat-box">
+                <h3>0</h3>
+                <p>Total Tours</p>
+            </div>
+            <div class="stat-box">
+                <h3>4.5</h3>
+                <p>Average Rating</p>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Intelligent Tour Guide Finder. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="../js/main.js"></script>
+    <script>
+        // Load booking requests when user clicks the button
+        function loadBookingRequests(event) {
+            event.preventDefault();
+            
+            // Fetch booking requests from servlet
+            fetch('BookingRequestServlet?action=getRequests')
+                .then(response => response.json())
+                .then(requests => {
+                    if (requests && requests.length > 0) {
+                        displayBookingRequests(requests);
+                    } else {
+                        utils.showAlert('No pending booking requests at this time', 'info');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading booking requests:', error);
+                    utils.showAlert('Failed to load booking requests', 'error');
+                });
+        }
+        
+        // Display booking requests in a modal
+        function displayBookingRequests(requests) {
+            const modal = document.createElement('div');
+            modal.className = 'booking-requests-modal-overlay';
+            modal.id = 'bookingRequestsModal';
+            
+            let html = `
+                <div class="booking-requests-modal">
+                    <div class="booking-modal-header">
+                        <h2>Booking Requests (${requests.length})</h2>
+                        <button class="close-modal-btn" onclick="closeBookingRequestsModal()">✕</button>
+                    </div>
+                    <div class="booking-requests-list">
+            `;
+            
+            requests.forEach(request => {
+                html += `
+                    <div class="booking-request-item">
+                        <div class="request-header">
+                            <div class="tourist-info">
+                                <h4>${request.touristUsername}</h4>
+                                <p class="request-date">Requested: ${request.requestedAt}</p>
+                            </div>
+                        </div>
+                        <div class="request-details">
+                            <p><strong>Preferred Date:</strong> ${request.tourDate}</p>
+                            <p><strong>Location:</strong> ${request.tourLocation}</p>
+                            ${request.notes ? `<p><strong>Notes:</strong> ${request.notes}</p>` : ''}
+                        </div>
+                        <div class="request-actions">
+                            <button class="btn btn-success" onclick="acceptBookingRequest('${request.id}', '${request.touristUsername}')">
+                                ✓ Accept
+                            </button>
+                            <button class="btn btn-danger" onclick="rejectBookingRequest('${request.id}', '${request.touristUsername}')">
+                                ✕ Reject
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += `
+                    </div>
+                </div>
+            `;
+            
+            modal.innerHTML = html;
+            document.body.appendChild(modal);
+            
+            // Close modal when clicking overlay
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    closeBookingRequestsModal();
+                }
+            });
+        }
+        
+        function closeBookingRequestsModal() {
+            const modal = document.getElementById('bookingRequestsModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+        
+        async function acceptBookingRequest(requestId, touristUsername) {
+            if (!confirm(`Accept booking request from ${touristUsername}?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('BookingRequestServlet', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: new URLSearchParams({
+                        action: 'accept',
+                        requestId: requestId,
+                        touristUsername: touristUsername
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    utils.showAlert('✓ Booking request accepted! Tourist will be notified.', 'success');
+                    closeBookingRequestsModal();
+                    // Reload the requests
+                    setTimeout(() => {
+                        const event = new Event('loadRequests');
+                        document.querySelector('[onclick*="loadBookingRequests"]')?.click();
+                    }, 1000);
+                } else {
+                    utils.showAlert('Failed to accept booking request', 'error');
+                }
+            } catch (error) {
+                console.error('Error accepting booking request:', error);
+                utils.showAlert('An error occurred', 'error');
+            }
+        }
+        
+        async function rejectBookingRequest(requestId, touristUsername) {
+            if (!confirm(`Reject booking request from ${touristUsername}?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('BookingRequestServlet', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: new URLSearchParams({
+                        action: 'reject',
+                        requestId: requestId,
+                        touristUsername: touristUsername
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    utils.showAlert('✓ Booking request rejected.', 'success');
+                    closeBookingRequestsModal();
+                } else {
+                    utils.showAlert('Failed to reject booking request', 'error');
+                }
+            } catch (error) {
+                console.error('Error rejecting booking request:', error);
+                utils.showAlert('An error occurred', 'error');
+            }
+        }
+    </script>
+
